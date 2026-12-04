@@ -1,0 +1,394 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Artwork by M | Art Gallery</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Georgia, serif;
+    background: #f8f5ef;
+    color: #29251f;
+}
+
+header {
+    background: #25221e;
+    color: white;
+    padding: 25px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+.logo {
+    font-size: 27px;
+    letter-spacing: 2px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-left: 20px;
+    font-size: 14px;
+}
+
+.hero {
+    text-align: center;
+    padding: 85px 20px;
+    background: #e9dfcf;
+}
+
+.hero h1 {
+    font-size: 48px;
+    margin-bottom: 15px;
+}
+
+.hero p {
+    font-size: 17px;
+    color: #625849;
+}
+
+.hero button {
+    margin-top: 25px;
+    padding: 13px 30px;
+    background: #29251f;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+section {
+    padding: 55px 7%;
+}
+
+.section-title {
+    text-align: center;
+    font-size: 32px;
+    margin-bottom: 35px;
+}
+
+.gallery {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 25px;
+}
+
+.card {
+    background: white;
+    padding: 12px;
+    box-shadow: 0 4px 15px #00000012;
+}
+
+.card img {
+    width: 100%;
+    height: 270px;
+    object-fit: cover;
+}
+
+.card h3 {
+    margin: 15px 5px 8px;
+}
+
+.price {
+    color: #947044;
+    font-size: 19px;
+    margin: 8px 5px 15px;
+}
+
+.order {
+    display: block;
+    text-align: center;
+    background: #29251f;
+    color: white;
+    padding: 12px;
+    text-decoration: none;
+    margin: 5px;
+}
+
+.about {
+    background: #e9dfcf;
+    text-align: center;
+    line-height: 1.8;
+}
+
+footer {
+    background: #25221e;
+    color: white;
+    text-align: center;
+    padding: 30px;
+}
+
+.admin {
+    background: white;
+    padding: 25px;
+    margin: 35px 7%;
+    border: 1px solid #ddd;
+    display: none;
+}
+
+.admin input {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0 15px;
+    border: 1px solid #ccc;
+}
+
+.admin button, .admin-toggle {
+    padding: 12px 20px;
+    background: #29251f;
+    color: white;
+    border: none;
+    cursor: pointer;
+    margin: 5px 3px;
+}
+
+.admin-toggle {
+    background: #947044;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+@media(max-width:600px) {
+    .hero h1 {font-size: 34px;}
+    header {justify-content: center;}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">ARTWORK BY M</div>
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+    </nav>
+</header>
+
+<div class="hero" id="home">
+    <h1>Art That Speaks</h1>
+    <p>Discover Beautiful Paintings & Handmade Artwork</p>
+    <button onclick="location.href='#gallery'">Explore Collection</button>
+</div>
+
+<section id="gallery">
+    <h2 class="section-title">Our Art Collection</h2>
+    <div class="gallery" id="galleryItems"></div>
+</section>
+
+<section class="about" id="about">
+    <h2>About Artwork by M</h2>
+    <p>
+        Welcome to Artwork by M, where creativity meets imagination.
+        Explore beautiful handmade paintings, artistic designs
+        and unique creations made with passion.
+    </p>
+</section>
+
+<section id="contact" style="text-align:center">
+    <h2 class="section-title">Contact Us</h2>
+    <p>Interested in a painting? Order directly through WhatsApp.</p>
+    <br>
+    <a class="order" style="max-width:250px;margin:auto"
+       href="https://wa.me/923176297422">
+       Contact on WhatsApp
+    </a>
+</section>
+
+<div style="text-align:center">
+    <button class="admin-toggle" onclick="toggleAdmin()">
+        Admin Panel
+    </button>
+</div>
+
+<div class="admin" id="adminPanel">
+    <h2>Manage Your Paintings</h2>
+    <p>Add new paintings or change existing pictures and prices.</p>
+
+    <input id="artName" placeholder="Painting Name">
+
+    <input id="artPrice" type="number" placeholder="Price in PKR">
+
+    <label>Upload Painting Picture:</label>
+    <input id="artImage" type="file" accept="image/*">
+
+    <input id="artUrl" placeholder="Or paste image URL">
+
+    <div class="actions">
+        <button onclick="savePainting()">Save Painting</button>
+        <button onclick="cancelEdit()">Cancel</button>
+    </div>
+
+    <h3>Existing Paintings</h3>
+    <div id="adminList"></div>
+</div>
+
+<footer>
+    <h3>ARTWORK BY M</h3>
+    <p>Where Imagination Meets Art.</p>
+    <br>
+    <p>© 2026 Artwork by M. All Rights Reserved.</p>
+</footer>
+
+<script>
+
+// CHANGE YOUR WHATSAPP NUMBER HERE
+const whatsappNumber = "923176297422";
+
+// SAMPLE PAINTINGS
+const defaultPaintings = [
+    {
+        name: "Beautiful Canvas Art",
+        price: 2500,
+        image: "https://images.unsplash.com/photo-1541961017774-22349e4a1262?w=600"
+    },
+    {
+        name: "Abstract Painting",
+        price: 3500,
+        image: "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=600"
+    },
+    {
+        name: "Modern Artwork",
+        price: 2000,
+        image: "https://images.unsplash.com/photo-1577083552431-6e5fd01aa342?w=600"
+    }
+];
+
+let paintings = JSON.parse(localStorage.getItem("myPaintings")) || defaultPaintings;
+let editingIndex = -1;
+
+function saveData() {
+    localStorage.setItem("myPaintings", JSON.stringify(paintings));
+}
+
+function renderGallery() {
+    const gallery = document.getElementById("galleryItems");
+
+    gallery.innerHTML = paintings.map((art, index) => `
+        <div class="card">
+            <img src="${art.image}" alt="${art.name}">
+            <h3>${art.name}</h3>
+            <p class="price">Rs. ${Number(art.price).toLocaleString("en-PK")}</p>
+            <a class="order"
+               href="https://wa.me/${whatsappNumber}?text=${encodeURIComponent("Hello! I want to order " + art.name + " for Rs. " + art.price)}"
+               target="_blank">
+               Order Now
+            </a>
+        </div>
+    `).join("");
+
+    renderAdmin();
+}
+
+function renderAdmin() {
+    document.getElementById("adminList").innerHTML =
+        paintings.map((art, i) => `
+            <div style="padding:12px;border-bottom:1px solid #ddd">
+                <b>${art.name}</b> - Rs. ${art.price}
+                <br>
+                <button onclick="editPainting(${i})">Edit</button>
+                <button onclick="deletePainting(${i})">Delete</button>
+            </div>
+        `).join("");
+}
+
+function toggleAdmin() {
+    const panel = document.getElementById("adminPanel");
+    panel.style.display =
+        panel.style.display === "block" ? "none" : "block";
+}
+
+async function savePainting() {
+    const name = document.getElementById("artName").value.trim();
+    const price = document.getElementById("artPrice").value;
+    const file = document.getElementById("artImage").files[0];
+    const url = document.getElementById("artUrl").value.trim();
+
+    if (!name || price === "" || Number(price) < 0) {
+        alert("Please enter a painting name and valid price.");
+        return;
+    }
+
+    let image = url;
+
+    if (file) {
+        image = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(file);
+        });
+    } else if (!image && editingIndex >= 0) {
+        image = paintings[editingIndex].image;
+    }
+
+    if (!image) {
+        alert("Please upload a picture or enter an image URL.");
+        return;
+    }
+
+    const art = { name, price: Number(price), image };
+
+    if (editingIndex >= 0) {
+        paintings[editingIndex] = art;
+    } else {
+        paintings.push(art);
+    }
+
+    saveData();
+    clearForm();
+    renderGallery();
+    alert("Painting saved successfully!");
+}
+
+function editPainting(index) {
+    const art = paintings[index];
+
+    document.getElementById("artName").value = art.name;
+    document.getElementById("artPrice").value = art.price;
+    document.getElementById("artUrl").value = art.image.startsWith("data:") ? "" : art.image;
+
+    editingIndex = index;
+    window.scrollTo({top: document.getElementById("adminPanel").offsetTop, behavior: "smooth"});
+}
+
+function deletePainting(index) {
+    if (confirm("Are you sure you want to delete this painting?")) {
+        paintings.splice(index, 1);
+        saveData();
+        renderGallery();
+    }
+}
+
+function clearForm() {
+    document.getElementById("artName").value = "";
+    document.getElementById("artPrice").value = "";
+    document.getElementById("artImage").value = "";
+    document.getElementById("artUrl").value = "";
+    editingIndex = -1;
+}
+
+function cancelEdit() {
+    clearForm();
+}
+
+renderGallery();
+
+</script>
+</body>
+</html>
